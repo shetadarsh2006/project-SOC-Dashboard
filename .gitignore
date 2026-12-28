@@ -1,0 +1,10 @@
+.venv/
+.venv*/
+__pycache__/
+*.py[cod]
+
+# Runtime data may contain accounts, session tokens, or security logs.
+data/
+
+.soc_pids.json
+*.log

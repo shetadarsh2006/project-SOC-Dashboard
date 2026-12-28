@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autonomous SOC Health | System Status</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #060b14;
+            --bg-surface: #0a1122;
+            --bg-card: #0d162a;
+            --border-subtle: rgba(30, 58, 95, 0.5);
+            --border-strong: rgba(56, 189, 248, 0.25);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --cyan-400: #38bdf8;
+            --low: #10b981;
+            --low-bg: rgba(16, 185, 129, 0.12);
+            --low-border: rgba(16, 185, 129, 0.35);
+            --critical: #ef4444;
+            --critical-bg: rgba(239, 68, 68, 0.12);
+            --critical-border: rgba(239, 68, 68, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: var(--bg-base);
+            background: radial-gradient(circle at 50% 20%, rgba(14, 165, 233, 0.08), transparent 50%),
+                        linear-gradient(180deg, #060b14 0%, #081020 100%);
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .status-layout {
+            width: 100%;
+            max-width: 540px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 14px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 14px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .back-btn:hover {
+            color: var(--cyan-400);
+            border-color: var(--cyan-400);
+            background-color: rgba(14, 165, 233, 0.12);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+            transform: translateX(-2px);
+        }
+
+        .back-btn:focus-visible {
+            outline: 2px solid var(--cyan-400);
+            outline-offset: 2px;
+        }
+
+        .back-btn svg {
+            transition: transform 0.2s ease;
+        }
+
+        .back-btn:hover svg {
+            transform: translateX(-2px);
+        }
+
+        .health-container {
+            width: 100%;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8),
+                        0 0 35px rgba(14, 165, 233, 0.08);
+            padding: 24px 28px;
+        }
+
+        .health-header {
+            margin-bottom: 20px;
+        }
+
+        .health-title-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .health-title-icon {
+            width: 22px;
+            height: 22px;
+            color: var(--cyan-400);
+            flex-shrink: 0;
+        }
+
+        .health-title {
+            font-size: 1.18rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        .health-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            padding-left: 32px;
+        }
+
+        .service-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .service-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 13px 16px;
+            background: rgba(10, 17, 34, 0.7);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .service-card:hover {
+            border-color: var(--border-strong);
+            background: rgba(14, 24, 46, 0.85);
+        }
+
+        .service-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--low);
+            box-shadow: 0 0 8px var(--low);
+            animation: statusPulse 2s infinite ease-in-out;
+            flex-shrink: 0;
+        }
+
+        .pulse-dot.offline {
+            background-color: var(--critical);
+            box-shadow: 0 0 8px var(--critical);
+            animation: none;
+        }
+
+        @keyframes statusPulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.45;
+                transform: scale(0.85);
+            }
+        }
+
+        .service-icon-wrapper {
+            width: 14px;
+            height: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .service-info {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .service-name {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .service-detail {
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .status-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            background-color: var(--low-bg);
+            border: 1px solid var(--low-border);
+            color: #34d399;
+        }
+
+        .status-badge.offline {
+            background-color: var(--critical-bg);
+            border-color: var(--critical-border);
+            color: #f87171;
+        }
+
+        .status-timestamp {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 480px) {
+            .health-container {
+                padding: 20px 18px;
+            }
+            .service-card {
+                padding: 12px 14px;
+            }
+            .health-subtitle {
+                padding-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="status-layout">
+        <!-- Back to Overview Button -->
+        <a href="index.html" class="back-btn" id="backToOverviewBtn" title="Return to Overview Dashboard">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span>Back to Overview</span>
+        </a>
+
+        <!-- Autonomous SOC Health Panel -->
+        <div class="health-container">
+            <!-- Heading & Subtitle -->
+            <div class="health-header">
+                <div class="health-title-row">
+                    <svg class="health-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                    </svg>
+                    <h1 class="health-title">Autonomous SOC Health</h1>
+                </div>
+                <p class="health-subtitle">Verified status from running backend services</p>
+            </div>
+
+            <!-- 5 Service Cards -->
+            <div class="service-list">
+                <!-- 1. FastAPI Core Gateway -->
+                <div class="service-card" id="cardGateway">
+                    <div class="service-left">
+                        <div class="pulse-dot" id="dotGateway"></div>
+                        <div class="service-info">
+                            <span class="service-name">FastAPI Core Gateway</span>
+                            <span class="service-detail" id="detailGateway">ASGI Service (Uvicorn)</span>
+                        </div>
+                    </div>
+                    <span class="status-badge" id="badgeGateway">ONLINE (PORT 8000)</span>
+                </div>
+
+                <!-- 2. SQLite Data Store -->
+                <div class="service-card" id="cardDatabase">
+                    <div class="service-left">
+                        <div class="pulse-dot" id="dotDatabase"></div>
+                        <div class="service-info">
+                            <span class="service-name">SQLite Data Store</span>
+                            <span class="service-detail" id="detailDatabase">data/soc.db (WAL Mode)</span>
+                        </div>
+                    </div>
+                    <span class="status-badge" id="badgeDatabase">CONNECTED</span>
+                </div>
+
+                <!-- 3. Anomaly Engine -->
+                <div class="service-card" id="cardAnomaly">
+                    <div class="service-left">
+                        <div class="pulse-dot" id="dotAnomaly"></div>
+                        <div class="service-info">
+                            <span class="service-name">Anomaly Engine</span>
+                            <span class="service-detail" id="detailAnomaly">Isolation Forest (100 estimators)</span>
+                        </div>
+                    </div>
+                    <span class="status-badge" id="badgeAnomaly">TRAINED</span>
+                </div>
+
+                <!-- 4. Risk Evaluation Rulebase -->
+                <div class="service-card" id="cardRulebase">
+                    <div class="service-left">
+                        <div class="pulse-dot" id="dotRulebase"></div>
+                        <div class="service-info">
+                            <span class="service-name">Risk Evaluation Rulebase</span>
+                            <span class="service-detail" id="detailRulebase">Multi-factor Scoring Engine</span>
+                        </div>
+                    </div>
+                    <span class="status-badge" id="badgeRulebase">ACTIVE</span>
+                </div>
+
+                <!-- 5. Telemetry Last Polled -->
+                <div class="service-card" id="cardTelemetry">
+                    <div class="service-left">
+                        <div class="service-icon-wrapper">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                        </div>
+                        <div class="service-info">
+                            <span class="service-name">Telemetry Last Polled</span>
+                            <span class="service-detail">5-second interval heartbeat</span>
+                        </div>
+                    </div>
+                    <span class="status-timestamp" id="timestampTelemetry">—</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = "http://127.0.0.1:8000";
+
+        function getStoredToken() {
+            return localStorage.getItem("soc_session_token") || sessionStorage.getItem("soc_session_token");
+        }
+
+        async function verifyAuth() {
+            const token = getStoredToken();
+            if (!token) {
+                window.location.replace("login.html");
+                return false;
+            }
+            try {
+                const resp = await fetch(`${API}/api/auth/verify`, {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                if (!resp.ok) {
+                    localStorage.removeItem("soc_session_token");
+                    sessionStorage.removeItem("soc_session_token");
+                    window.location.replace("login.html");
+                    return false;
+                }
+                return true;
+            } catch (err) {
+                return true;
+            }
+        }
+
+        async function pollHealth() {
+            const timestampEl = document.getElementById("timestampTelemetry");
+            const dotGateway = document.getElementById("dotGateway");
+            const badgeGateway = document.getElementById("badgeGateway");
+            const dotDatabase = document.getElementById("dotDatabase");
+            const badgeDatabase = document.getElementById("badgeDatabase");
+            const detailDatabase = document.getElementById("detailDatabase");
+            const dotAnomaly = document.getElementById("dotAnomaly");
+            const badgeAnomaly = document.getElementById("badgeAnomaly");
+            const detailAnomaly = document.getElementById("detailAnomaly");
+            const dotRulebase = document.getElementById("dotRulebase");
+            const badgeRulebase = document.getElementById("badgeRulebase");
+
+            try {
+                const res = await fetch(`${API}/api/system/health`);
+                if (!res.ok) throw new Error("HTTP error " + res.status);
+                const data = await res.json();
+                const s = data.services;
+
+                // 1. Gateway
+                dotGateway.className = s.gateway.online ? "pulse-dot" : "pulse-dot offline";
+                badgeGateway.className = s.gateway.online ? "status-badge" : "status-badge offline";
+                badgeGateway.textContent = s.gateway.status;
+
+                // 2. Database
+                dotDatabase.className = s.database.online ? "pulse-dot" : "pulse-dot offline";
+                badgeDatabase.className = s.database.online ? "status-badge" : "status-badge offline";
+                badgeDatabase.textContent = s.database.status;
+                detailDatabase.textContent = s.database.detail;
+
+                // 3. Anomaly Engine
+                dotAnomaly.className = s.anomaly_engine.online ? "pulse-dot" : "pulse-dot offline";
+                badgeAnomaly.className = s.anomaly_engine.online ? "status-badge" : "status-badge offline";
+                badgeAnomaly.textContent = s.anomaly_engine.status;
+                detailAnomaly.textContent = s.anomaly_engine.detail;
+
+                // 4. Rulebase
+                dotRulebase.className = s.rulebase.online ? "pulse-dot" : "pulse-dot offline";
+                badgeRulebase.className = s.rulebase.online ? "status-badge" : "status-badge offline";
+                badgeRulebase.textContent = s.rulebase.status;
+
+                // 5. Telemetry Last Polled
+                timestampEl.textContent = new Date().toLocaleTimeString();
+
+            } catch (err) {
+                // Gateway Offline
+                dotGateway.className = "pulse-dot offline";
+                badgeGateway.className = "status-badge offline";
+                badgeGateway.textContent = "OFFLINE";
+
+                // Database Unreachable
+                dotDatabase.className = "pulse-dot offline";
+                badgeDatabase.className = "status-badge offline";
+                badgeDatabase.textContent = "DISCONNECTED";
+
+                // Anomaly Engine Unknown
+                dotAnomaly.className = "pulse-dot offline";
+                badgeAnomaly.className = "status-badge offline";
+                badgeAnomaly.textContent = "OFFLINE";
+
+                // Rulebase Degraded
+                dotRulebase.className = "pulse-dot offline";
+                badgeRulebase.className = "status-badge offline";
+                badgeRulebase.textContent = "UNAVAILABLE";
+
+                timestampEl.textContent = new Date().toLocaleTimeString() + " (Failed)";
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            const isAuthed = await verifyAuth();
+            if (!isAuthed) return;
+            pollHealth();
+            setInterval(pollHealth, 5000);
+        });
+    </script>
+</body>
+</html>

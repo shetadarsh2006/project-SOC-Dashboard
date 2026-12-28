@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analyst Sign In | Autonomous SOC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #060b14;
+            --bg-surface: #0a1122;
+            --bg-panel: #0d162a;
+            --bg-card: #0f1a30;
+            --border-subtle: rgba(30, 58, 95, 0.4);
+            --border-strong: rgba(56, 189, 248, 0.3);
+            --border-glow: rgba(56, 189, 248, 0.6);
+
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --cyan-400: #38bdf8;
+            --cyan-500: #0ea5e9;
+            --blue-500: #3b82f6;
+            --blue-600: #2563eb;
+            --indigo-500: #6366f1;
+
+            --critical: #ef4444;
+            --critical-bg: rgba(239, 68, 68, 0.12);
+            --critical-border: rgba(239, 68, 68, 0.35);
+
+            --low: #10b981;
+            --low-bg: rgba(16, 185, 129, 0.12);
+            --low-border: rgba(16, 185, 129, 0.35);
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            background: radial-gradient(circle at 15% 15%, rgba(14, 165, 233, 0.12), transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(99, 102, 241, 0.08), transparent 45%),
+                linear-gradient(180deg, #060b14 0%, #081020 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 1100px;
+            min-height: 640px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7),
+                0 0 35px rgba(14, 165, 233, 0.1);
+            position: relative;
+        }
+
+        /* =========================================================
+           LEFT BRAND PANEL
+           ========================================================= */
+        .brand-panel {
+            background: radial-gradient(circle at 80% 20%, rgba(56, 189, 248, 0.15), transparent 40%),
+                linear-gradient(145deg, #081224 0%, #0a1730 50%, #0d1e3d 100%);
+            border-right: 1px solid var(--border-subtle);
+            padding: 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-panel::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(30, 58, 95, 0.15) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 58, 95, 0.15) 1px, transparent 1px);
+            background-size: 32px 32px;
+            pointer-events: none;
+        }
+
+        .brand-header-group {
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background-color: rgba(14, 165, 233, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: var(--cyan-400);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .pulse-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--cyan-400);
+            box-shadow: 0 0 8px var(--cyan-400);
+            animation: pulseAura 2s infinite ease-in-out;
+        }
+
+        @keyframes pulseAura {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.25);
+            }
+        }
+
+        .brand-logo-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .brand-emblem {
+            width: 46px;
+            height: 46px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 0 20px rgba(14, 165, 233, 0.45);
+        }
+
+        .brand-title {
+            font-size: 1.45rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+        }
+
+        .brand-tagline {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            max-width: 440px;
+        }
+
+        /* Telemetry Cards on Left */
+        .security-features-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 32px 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .sec-card {
+            background-color: rgba(13, 22, 42, 0.7);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            transition: border-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .sec-card:hover {
+            border-color: var(--border-strong);
+            transform: translateX(3px);
+        }
+
+        .sec-card-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            background-color: rgba(14, 165, 233, 0.15);
+            color: var(--cyan-400);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .sec-card-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .sec-card-desc {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+            line-height: 1.4;
+        }
+
+        .brand-footer {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(30, 58, 95, 0.35);
+            padding-top: 16px;
+        }
+
+        /* =========================================================
+           RIGHT FORM PANEL
+           ========================================================= */
+        .form-panel {
+            padding: 52px 44px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background-color: var(--bg-surface);
+            position: relative;
+        }
+
+        .form-header {
+            margin-bottom: 28px;
+        }
+
+        .form-header-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--cyan-400);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .form-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.02em;
+        }
+
+        .form-subtitle {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Alert Notification Box */
+        .alert-box {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .alert-box.error {
+            display: flex;
+            background-color: var(--critical-bg);
+            border: 1px solid var(--critical-border);
+            color: #fca5a5;
+        }
+
+        .alert-box.success {
+            display: flex;
+            background-color: var(--low-bg);
+            border: 1px solid var(--low-border);
+            color: #86efac;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Form Inputs */
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .input-field-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            width: 17px;
+            height: 17px;
+            color: var(--text-muted);
+            pointer-events: none;
+            transition: color 0.15s ease;
+        }
+
+        .input-field {
+            width: 100%;
+            height: 44px;
+            padding: 0 42px 0 42px;
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-size: 0.88rem;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .input-field:focus {
+            border-color: var(--cyan-400);
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+            background-color: var(--bg-card);
+        }
+
+        .input-field:focus+.input-icon {
+            color: var(--cyan-400);
+        }
+
+        .input-field::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Show/Hide Password Toggle */
+        .password-toggle-btn {
+            position: absolute;
+            right: 12px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: color 0.15s ease;
+        }
+
+        .password-toggle-btn:hover {
+            color: var(--text-primary);
+        }
+
+        /* Form Options: Remember Me & Forgot Password */
+        .form-options-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+        }
+
+        .remember-checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .remember-checkbox-label input[type="checkbox"] {
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .remember-checkbox-label input[type="checkbox"]:checked {
+            background-color: var(--cyan-500);
+            border-color: var(--cyan-400);
+        }
+
+        .remember-checkbox-label input[type="checkbox"]:checked::after {
+            content: "✓";
+            color: white;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .forgot-link {
+            color: var(--cyan-400);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: color 0.15s ease;
+            background: none;
+            border: none;
+            font-size: 0.8rem;
+            font-family: inherit;
+        }
+
+        .forgot-link:hover {
+            color: #7dd3fc;
+            text-decoration: underline;
+        }
+
+        /* Modern Sign In Button */
+        .btn-signin {
+            height: 46px;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            color: #ffffff;
+            font-size: 0.92rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 16px rgba(14, 165, 233, 0.4);
+            transition: all 0.2s ease;
+            margin-top: 4px;
+        }
+
+        .btn-signin:hover {
+            background: linear-gradient(135deg, #0369a1, #1d4ed8);
+            box-shadow: 0 6px 22px rgba(14, 165, 233, 0.55);
+            transform: translateY(-1px);
+        }
+
+        .btn-signin:active {
+            transform: translateY(0);
+        }
+
+        .btn-signin:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .spinner {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .btn-signin.loading .spinner {
+            display: block;
+        }
+
+        .btn-signin.loading .btn-text {
+            display: none;
+        }
+
+        /* Credentials Hint Card */
+        .credentials-hint-card {
+            background-color: var(--bg-panel);
+            border: 1px dashed var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            margin-top: 14px;
+        }
+
+        .credentials-hint-card code {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--cyan-400);
+            font-weight: 600;
+            background: rgba(56, 189, 248, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .auth-switch-row {
+            margin-top: 18px;
+            text-align: center;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        .auth-switch-link {
+            color: var(--cyan-400);
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 4px;
+            transition: color 0.15s ease;
+        }
+
+        .auth-switch-link:hover {
+            color: #7dd3fc;
+            text-decoration: underline;
+        }
+
+        .form-footer-compliance {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        /* Modal for Forgot Password */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(6, 11, 20, 0.8);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-md);
+            width: 100%;
+            max-width: 440px;
+            padding: 24px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .modal-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-body {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 900px) {
+            .login-wrapper {
+                grid-template-columns: 1fr;
+                max-width: 520px;
+            }
+
+            .brand-panel {
+                padding: 32px 28px;
+                border-right: none;
+                border-bottom: 1px solid var(--border-subtle);
+            }
+
+            .security-features-list {
+                display: none;
+            }
+
+            .form-panel {
+                padding: 36px 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-wrapper">
+
+        <!-- =========================================================
+         LEFT BRAND & SECURITY CAPABILITIES PANEL
+         ========================================================= -->
+        <div class="brand-panel">
+            <div class="brand-header-group">
+                <div class="brand-badge">
+                    <span class="pulse-dot"></span>
+                    <span>Autonomous Defense Core v1.0</span>
+                </div>
+
+                <div class="brand-logo-row">
+                    <div class="brand-emblem">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            <circle cx="12" cy="11" r="3" />
+                        </svg>
+                    </div>
+                    <div class="brand-title">AUTONOMOUS SOC</div>
+                </div>
+
+                <p class="brand-tagline">
+                    AI-powered Security Operations Center providing autonomous anomaly detection, multi-factor risk
+                    scoring, and real-time network defense.
+                </p>
+            </div>
+
+            <!-- Security Features Preview -->
+            <div class="security-features-list">
+                <div class="sec-card">
+                    <div class="sec-card-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3" />
+                            <path
+                                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="sec-card-title">Isolation Forest ML Core</div>
+                        <div class="sec-card-desc">Continuous high-dimensional anomaly evaluation over authentication
+                            and request telemetry.</div>
+                    </div>
+                </div>
+
+                <div class="sec-card">
+                    <div class="sec-card-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="12 2 2 22 22 22 12 2" />
+                            <line x1="12" y1="9" x2="12" y2="13" />
+                            <line x1="12" y1="17" x2="12.01" y2="17" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="sec-card-title">Multi-Factor Risk Engine</div>
+                        <div class="sec-card-desc">Composite scoring identifying brute force, malware, reconnaissance,
+                            and high-volume bursts.</div>
+                    </div>
+                </div>
+
+                <div class="sec-card">
+                    <div class="sec-card-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="sec-card-title">Cryptographic Session Defense</div>
+                        <div class="sec-card-desc">Salted PBKDF2 credential verification with secure, revocable token
+                            state persistence.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="brand-footer">
+                <span>Perimeter Defense: ACTIVE</span>
+                <span>Authorized Access Only</span>
+            </div>
+        </div>
+
+        <!-- =========================================================
+         RIGHT SIGN IN FORM PANEL
+         ========================================================= -->
+        <div class="form-panel">
+            <div>
+                <div class="form-header">
+                    <div class="form-header-badge">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                        <span>Analyst Authentication</span>
+                    </div>
+                    <h1 class="form-title">Sign In to Console</h1>
+                    <p class="form-subtitle">Provide your security analyst credentials to access the SOC dashboard.</p>
+                </div>
+
+                <!-- Error / Status Notice -->
+                <div id="authAlert" class="alert-box">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    <span id="authAlertText">Authentication error</span>
+                </div>
+
+                <form id="loginForm" class="auth-form" onsubmit="handleLoginSubmit(event)">
+                    <!-- Username / Email -->
+                    <div class="input-group">
+                        <label class="input-label" for="username">Username or Email</label>
+                        <div class="input-field-wrapper">
+                            <input type="text" id="username" name="username" class="input-field"
+                                placeholder="Enter analyst username or email" autocomplete="username" required>
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                <circle cx="12" cy="7" r="4" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Password with Show/Hide Toggle -->
+                    <div class="input-group">
+                        <label class="input-label" for="password">Password</label>
+                        <div class="input-field-wrapper">
+                            <input type="password" id="password" name="password" class="input-field"
+                                placeholder="Enter password" autocomplete="current-password" required>
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                            </svg>
+                            <button type="button" id="passwordToggleBtn" class="password-toggle-btn"
+                                onclick="togglePasswordVisibility()" aria-label="Toggle password visibility"
+                                title="Show/hide password">
+                                <!-- Eye icon -->
+                                <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                                <!-- Eye slash icon (hidden by default) -->
+                                <svg id="eyeSlashIcon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" style="display: none;">
+                                    <path
+                                        d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                                    <line x1="1" y1="1" x2="23" y2="23" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Form Options: Remember Me & Forgot Password -->
+                    <div class="form-options-row">
+                        <label class="remember-checkbox-label">
+                            <input type="checkbox" id="rememberMe" name="rememberMe">
+                            <span>Remember session (7 days)</span>
+                        </label>
+
+                        <button type="button" class="forgot-link" onclick="openForgotModal()">
+                            Forgot password?
+                        </button>
+                    </div>
+
+                    <!-- Sign In Button -->
+                    <button type="submit" id="signInBtn" class="btn-signin">
+                        <span class="btn-text">Sign In to Console</span>
+                        <div class="spinner"></div>
+                        <svg class="btn-text" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                            <polyline points="12 5 19 12 12 19" />
+                        </svg>
+                    </button>
+                </form>
+
+                <div class="auth-switch-row">
+                    Don't have an account?
+                    <a href="register.html" class="auth-switch-link">Request an Account</a>
+                </div>
+            </div>
+
+            <div class="form-footer-compliance">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--cyan-400)" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+                <span>All authentication requests cryptographically logged &bull; TLS Protected</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- =========================================================
+     FORGOT PASSWORD MODAL
+     ========================================================= -->
+    <div class="modal-backdrop" id="forgotModal">
+        <div class="modal-card">
+            <div class="modal-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--cyan-400)" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="16" x2="12" y2="12" />
+                    <line x1="12" y1="8" x2="12.01" y2="8" />
+                </svg>
+                <span>Password Recovery Protocol</span>
+            </div>
+            <div class="modal-body">
+                Under Autonomous SOC security guidelines, analyst credentials must be verified by a designated SOC
+                Security Administrator.
+                <br><br>
+                Please contact your Tier-3 Security Administrator or consult internal incident response protocols to reset
+                your account credentials.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeForgotModal()"
+                    style="height: 36px; padding: 0 16px;">
+                    Dismiss
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = "http://127.0.0.1:8000";
+
+        // Check if user is already authenticated
+        async function checkExistingAuth() {
+            const token = localStorage.getItem("soc_session_token") || sessionStorage.getItem("soc_session_token");
+            if (!token) return;
+
+            try {
+                const resp = await fetch(`${API}/api/auth/verify`, {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                if (resp.ok) {
+                    window.location.replace("index.html");
+                } else {
+                    localStorage.removeItem("soc_session_token");
+                    localStorage.removeItem("soc_user_data");
+                    sessionStorage.removeItem("soc_session_token");
+                    sessionStorage.removeItem("soc_user_data");
+                }
+            } catch (e) {
+                // Server offline or network error, stay on login
+            }
+        }
+
+        // Show/Hide Password
+        function togglePasswordVisibility() {
+            const pwdInput = document.getElementById("password");
+            const eyeIcon = document.getElementById("eyeIcon");
+            const eyeSlashIcon = document.getElementById("eyeSlashIcon");
+
+            if (pwdInput.type === "password") {
+                pwdInput.type = "text";
+                eyeIcon.style.display = "none";
+                eyeSlashIcon.style.display = "block";
+            } else {
+                pwdInput.type = "password";
+                eyeIcon.style.display = "block";
+                eyeSlashIcon.style.display = "none";
+            }
+        }
+
+        // Show alert message
+        function showAlert(message, type = "error") {
+            const alertBox = document.getElementById("authAlert");
+            const alertText = document.getElementById("authAlertText");
+
+            alertText.textContent = message;
+            alertBox.className = `alert-box ${type}`;
+            alertBox.style.display = "flex";
+        }
+
+        function hideAlert() {
+            const alertBox = document.getElementById("authAlert");
+            alertBox.style.display = "none";
+        }
+
+        // Handle Form Submission
+        async function handleLoginSubmit(event) {
+            event.preventDefault();
+            hideAlert();
+
+            const usernameInput = document.getElementById("username");
+            const passwordInput = document.getElementById("password");
+            const rememberMeInput = document.getElementById("rememberMe");
+            const signInBtn = document.getElementById("signInBtn");
+
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value;
+            const rememberMe = rememberMeInput.checked;
+
+            if (!username || !password) {
+                showAlert("Please enter both username and password.");
+                return;
+            }
+
+            // Set button loading state
+            signInBtn.classList.add("loading");
+            signInBtn.disabled = true;
+
+            try {
+                const response = await fetch(`${API}/api/auth/login`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password,
+                        remember_me: rememberMe
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showAlert(data.detail || "Authentication failed. Please verify credentials.", "error");
+                    signInBtn.classList.remove("loading");
+                    signInBtn.disabled = false;
+                    passwordInput.value = "";
+                    passwordInput.focus();
+                    return;
+                }
+
+                // Store session token securely
+                if (rememberMe) {
+                    localStorage.setItem("soc_session_token", data.token);
+                    sessionStorage.removeItem("soc_session_token");
+                } else {
+                    sessionStorage.setItem("soc_session_token", data.token);
+                    localStorage.removeItem("soc_session_token");
+                }
+
+                if (data.user) {
+                    localStorage.setItem("soc_user_data", JSON.stringify(data.user));
+                }
+
+                showAlert("Authentication verified. Loading SOC Console...", "success");
+
+                setTimeout(() => {
+                    window.location.replace("index.html");
+                }, 600);
+
+            } catch (err) {
+                console.error("Login request error:", err);
+                showAlert("Unable to connect to SOC Backend. Please ensure the server is active on port 8000.", "error");
+                signInBtn.classList.remove("loading");
+                signInBtn.disabled = false;
+            }
+        }
+
+        // Forgot Password Modal
+        function openForgotModal() {
+            document.getElementById("forgotModal").classList.add("active");
+        }
+
+        function closeForgotModal() {
+            document.getElementById("forgotModal").classList.remove("active");
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            checkExistingAuth();
+        });
+    </script>
+
+</body>
+
+</html>

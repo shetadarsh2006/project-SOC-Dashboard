@@ -1,0 +1,8 @@
+# Autonomous SOC Dashboard - Backend Dependencies
+# Versions verified against the local Python 3.14 environment
+# (scikit-learn 1.9.1 is pinned because Windows Application Control blocked 1.10.0)
+fastapi==0.141.1
+uvicorn==0.54.0
+pydantic==2.13.5
+scikit-learn==1.9.1
+numpy==2.5.4

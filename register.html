@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request an Account | Autonomous SOC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #060b14;
+            --bg-surface: #0a1122;
+            --bg-panel: #0d162a;
+            --bg-card: #0f1a30;
+            --border-subtle: rgba(30, 58, 95, 0.4);
+            --border-strong: rgba(56, 189, 248, 0.3);
+            --border-glow: rgba(56, 189, 248, 0.6);
+
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --cyan-400: #38bdf8;
+            --cyan-500: #0ea5e9;
+            --blue-500: #3b82f6;
+            --blue-600: #2563eb;
+            --indigo-500: #6366f1;
+
+            --critical: #ef4444;
+            --critical-bg: rgba(239, 68, 68, 0.12);
+            --critical-border: rgba(239, 68, 68, 0.35);
+
+            --medium: #eab308;
+            --medium-bg: rgba(234, 179, 8, 0.12);
+            --medium-border: rgba(234, 179, 8, 0.35);
+
+            --low: #10b981;
+            --low-bg: rgba(16, 185, 129, 0.12);
+            --low-border: rgba(16, 185, 129, 0.35);
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            background: radial-gradient(circle at 15% 15%, rgba(14, 165, 233, 0.12), transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(99, 102, 241, 0.08), transparent 45%),
+                linear-gradient(180deg, #060b14 0%, #081020 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 1100px;
+            min-height: 680px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1.08fr 1fr;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7),
+                0 0 35px rgba(14, 165, 233, 0.1);
+            position: relative;
+        }
+
+        /* =========================================================
+           LEFT BRAND PANEL (Matches login.html)
+           ========================================================= */
+        .brand-panel {
+            background: radial-gradient(circle at 80% 20%, rgba(56, 189, 248, 0.15), transparent 40%),
+                linear-gradient(145deg, #081224 0%, #0a1730 50%, #0d1e3d 100%);
+            border-right: 1px solid var(--border-subtle);
+            padding: 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-panel::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(30, 58, 95, 0.15) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 58, 95, 0.15) 1px, transparent 1px);
+            background-size: 32px 32px;
+            pointer-events: none;
+        }
+
+        .brand-header-group {
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background-color: rgba(14, 165, 233, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: var(--cyan-400);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .pulse-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--cyan-400);
+            box-shadow: 0 0 8px var(--cyan-400);
+            animation: pulseAura 2s infinite ease-in-out;
+        }
+
+        @keyframes pulseAura {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.5;
+                transform: scale(1.25);
+            }
+        }
+
+        .brand-logo-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .brand-emblem {
+            width: 46px;
+            height: 46px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 0 20px rgba(14, 165, 233, 0.45);
+        }
+
+        .brand-title {
+            font-size: 1.45rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+        }
+
+        .brand-tagline {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            max-width: 440px;
+        }
+
+        .security-features-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 32px 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .sec-card {
+            background-color: rgba(13, 22, 42, 0.7);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            transition: border-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .sec-card:hover {
+            border-color: var(--border-strong);
+            transform: translateX(3px);
+        }
+
+        .sec-card-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            background-color: rgba(14, 165, 233, 0.15);
+            color: var(--cyan-400);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .sec-card-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .sec-card-desc {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+            line-height: 1.4;
+        }
+
+        .brand-footer {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(30, 58, 95, 0.35);
+            padding-top: 16px;
+        }
+
+        /* =========================================================
+           RIGHT REGISTRATION FORM PANEL
+           ========================================================= */
+        .form-panel {
+            padding: 38px 44px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background-color: var(--bg-surface);
+            position: relative;
+        }
+
+        .form-header {
+            margin-bottom: 20px;
+        }
+
+        .form-header-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--cyan-400);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .form-title {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.02em;
+        }
+
+        .form-subtitle {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            line-height: 1.45;
+        }
+
+        .alert-box {
+            display: none;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 11px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 16px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .alert-box.error {
+            display: flex;
+            background-color: var(--critical-bg);
+            border: 1px solid var(--critical-border);
+            color: #fca5a5;
+        }
+
+        .alert-box.success {
+            display: flex;
+            background-color: var(--low-bg);
+            border: 1px solid var(--low-border);
+            color: #86efac;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-4px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .input-label {
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .input-field-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            width: 16px;
+            height: 16px;
+            color: var(--text-muted);
+            pointer-events: none;
+            transition: color 0.15s ease;
+        }
+
+        .input-field {
+            width: 100%;
+            height: 42px;
+            padding: 0 42px 0 40px;
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-size: 0.86rem;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .input-field:focus {
+            border-color: var(--cyan-400);
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+            background-color: var(--bg-card);
+        }
+
+        .input-field:focus + .input-icon {
+            color: var(--cyan-400);
+        }
+
+        .input-field::placeholder {
+            color: var(--text-muted);
+        }
+
+        .password-toggle-btn {
+            position: absolute;
+            right: 10px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: color 0.15s ease;
+        }
+
+        .password-toggle-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .password-rules {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 12px;
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            background-color: rgba(13, 22, 42, 0.65);
+            border: 1px solid var(--border-subtle);
+            margin-top: 2px;
+        }
+
+        .rule-item {
+            font-size: 0.69rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .rule-item .rule-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .rule-item.met {
+            color: #86efac;
+        }
+
+        .rule-item.met .rule-dot {
+            background-color: var(--low);
+            box-shadow: 0 0 6px var(--low);
+        }
+
+        .btn-signin {
+            width: 100%;
+            height: 44px;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            border: none;
+            color: #ffffff;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 4px;
+            box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+            transition: all 0.2s ease;
+        }
+
+        .btn-signin:hover {
+            background: linear-gradient(135deg, #0369a1, #1d4ed8);
+            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .btn-signin:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .spinner {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .btn-signin.loading .spinner {
+            display: block;
+        }
+
+        .btn-signin.loading .btn-text {
+            display: none;
+        }
+
+        .auth-switch-row {
+            margin-top: 16px;
+            text-align: center;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        .auth-switch-link {
+            color: var(--cyan-400);
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 4px;
+            transition: color 0.15s ease;
+        }
+
+        .auth-switch-link:hover {
+            color: #7dd3fc;
+            text-decoration: underline;
+        }
+
+        /* Pending Approval Confirmation Card */
+        .pending-card {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 14px;
+            padding: 28px 22px;
+            background-color: var(--bg-panel);
+            border: 1px solid var(--medium-border);
+            border-radius: var(--radius-md);
+            animation: fadeIn 0.25s ease;
+        }
+
+        .pending-card.active {
+            display: flex;
+        }
+
+        .pending-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background-color: var(--medium-bg);
+            border: 1px solid var(--medium-border);
+            color: var(--medium);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pending-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: var(--medium);
+            background-color: var(--medium-bg);
+            border: 1px solid var(--medium-border);
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .pending-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .pending-desc {
+            font-size: 0.83rem;
+            color: var(--text-secondary);
+            line-height: 1.55;
+            max-width: 360px;
+        }
+
+        .pending-meta {
+            width: 100%;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            text-align: left;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .form-footer-compliance {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        @media (max-width: 900px) {
+            .login-wrapper {
+                grid-template-columns: 1fr;
+                max-width: 520px;
+            }
+
+            .brand-panel {
+                padding: 32px 28px;
+                border-right: none;
+                border-bottom: 1px solid var(--border-subtle);
+            }
+
+            .security-features-list {
+                display: none;
+            }
+
+            .form-panel {
+                padding: 32px 24px;
+            }
+
+            .password-rules {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-wrapper">
+
+        <!-- LEFT BRAND PANEL -->
+        <div class="brand-panel">
+            <div class="brand-header-group">
+                <div class="brand-badge">
+                    <span class="pulse-dot"></span>
+                    <span>Autonomous Defense Core v1.0</span>
+                </div>
+
+                <div class="brand-logo-row">
+                    <div class="brand-emblem">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            <circle cx="12" cy="11" r="3" />
+                        </svg>
+                    </div>
+                    <div class="brand-title">AUTONOMOUS SOC</div>
+                </div>
+
+                <p class="brand-tagline">
+                    Request access to the Security Operations Console. All new accounts undergo mandatory administrator verification before console privileges are granted.
+                </p>
+            </div>
+
+            <div class="security-features-list">
+                <div class="sec-card">
+                    <div class="sec-card-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                            <circle cx="8.5" cy="7" r="4" />
+                            <polyline points="17 11 19 13 23 9" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="sec-card-title">Administrator Approval Workflow</div>
+                        <div class="sec-card-desc">Every request starts in PENDING status until reviewed and approved by an active SOC Administrator.</div>
+                    </div>
+                </div>
+
+                <div class="sec-card">
+                    <div class="sec-card-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="sec-card-title">Salted PBKDF2 Hashing</div>
+                        <div class="sec-card-desc">Passwords are never stored in plain text. Every credential is hashed with a unique salt and 100,000 SHA-256 rounds.</div>
+                    </div>
+                </div>
+
+                <div class="sec-card">
+                    <div class="sec-card-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            <path d="M9 12l2 2 4-4" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="sec-card-title">Least-Privilege Role Assignment</div>
+                        <div class="sec-card-desc">Self-registered users are assigned the Security Analyst role. Only Administrators may elevate permissions.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="brand-footer">
+                <span>Account Provisioning: GATED</span>
+                <span>Authorized Access Only</span>
+            </div>
+        </div>
+
+        <!-- RIGHT REGISTRATION FORM PANEL -->
+        <div class="form-panel">
+            <div>
+                <div class="form-header" id="formHeaderBlock">
+                    <div class="form-header-badge">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                            <circle cx="8.5" cy="7" r="4" />
+                            <line x1="20" y1="8" x2="20" y2="14" />
+                            <line x1="23" y1="11" x2="17" y2="11" />
+                        </svg>
+                        <span>Analyst Registration</span>
+                    </div>
+                    <h1 class="form-title">Request an Account</h1>
+                    <p class="form-subtitle">Submit your details below. An administrator must approve your request before you can sign in.</p>
+                </div>
+
+                <!-- Alert Banner -->
+                <div id="registerAlert" class="alert-box">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px;">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    <span id="registerAlertText">Validation error</span>
+                </div>
+
+                <!-- Registration Form -->
+                <form id="registerForm" class="auth-form" onsubmit="handleRegisterSubmit(event)" novalidate>
+                    <!-- Full Name -->
+                    <div class="input-group">
+                        <label class="input-label" for="fullName">Full Name</label>
+                        <div class="input-field-wrapper">
+                            <input type="text" id="fullName" name="full_name" class="input-field"
+                                placeholder="e.g. Jordan Patel" autocomplete="name" maxlength="80" required>
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                <circle cx="12" cy="7" r="4" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Username -->
+                    <div class="input-group">
+                        <label class="input-label" for="username">Username</label>
+                        <div class="input-field-wrapper">
+                            <input type="text" id="username" name="username" class="input-field"
+                                placeholder="3-32 chars (letters, numbers, . _ -)" autocomplete="username" maxlength="32" required>
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="input-group">
+                        <label class="input-label" for="email">Email Address</label>
+                        <div class="input-field-wrapper">
+                            <input type="email" id="email" name="email" class="input-field"
+                                placeholder="analyst@organization.local" autocomplete="email" maxlength="120" required>
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                                <polyline points="22,6 12,13 2,6" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="input-group">
+                        <label class="input-label" for="password">Password</label>
+                        <div class="input-field-wrapper">
+                            <input type="password" id="password" name="password" class="input-field"
+                                placeholder="Create a strong password" autocomplete="new-password"
+                                oninput="updatePasswordRules()" maxlength="128" required>
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                            </svg>
+                            <button type="button" class="password-toggle-btn"
+                                onclick="toggleFieldVisibility('password', 'eyePwd', 'eyeSlashPwd')"
+                                aria-label="Toggle password visibility">
+                                <svg id="eyePwd" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                                <svg id="eyeSlashPwd" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                    style="display: none;">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                                    <line x1="1" y1="1" x2="23" y2="23" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="password-rules" id="passwordRules">
+                            <div class="rule-item" id="ruleLength"><span class="rule-dot"></span>8+ characters</div>
+                            <div class="rule-item" id="ruleUpper"><span class="rule-dot"></span>Uppercase letter</div>
+                            <div class="rule-item" id="ruleLower"><span class="rule-dot"></span>Lowercase letter</div>
+                            <div class="rule-item" id="ruleDigit"><span class="rule-dot"></span>Number (0-9)</div>
+                            <div class="rule-item" id="ruleSpecial"><span class="rule-dot"></span>Special character</div>
+                            <div class="rule-item" id="ruleMatch"><span class="rule-dot"></span>Passwords match</div>
+                        </div>
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="input-group">
+                        <label class="input-label" for="confirmPassword">Confirm Password</label>
+                        <div class="input-field-wrapper">
+                            <input type="password" id="confirmPassword" name="confirm_password" class="input-field"
+                                placeholder="Re-enter your password" autocomplete="new-password"
+                                oninput="updatePasswordRules()" maxlength="128" required>
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                <path d="M9 12l2 2 4-4" />
+                            </svg>
+                            <button type="button" class="password-toggle-btn"
+                                onclick="toggleFieldVisibility('confirmPassword', 'eyeConfirm', 'eyeSlashConfirm')"
+                                aria-label="Toggle confirm password visibility">
+                                <svg id="eyeConfirm" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                                <svg id="eyeSlashConfirm" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                    style="display: none;">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                                    <line x1="1" y1="1" x2="23" y2="23" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="registerBtn" class="btn-signin">
+                        <span class="btn-text">Submit Registration Request</span>
+                        <div class="spinner"></div>
+                        <svg class="btn-text" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                            <polyline points="12 5 19 12 12 19" />
+                        </svg>
+                    </button>
+                </form>
+
+                <!-- Success / Pending Approval Card -->
+                <div id="pendingConfirmation" class="pending-card">
+                    <div class="pending-icon">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 16 14" />
+                        </svg>
+                    </div>
+                    <span class="pending-badge">STATUS: PENDING APPROVAL</span>
+                    <h2 class="pending-title">Request Submitted</h2>
+                    <p class="pending-desc">
+                        Your registration request has been recorded and is awaiting administrator review. You will be able to sign in once an active SOC Administrator approves your account.
+                    </p>
+                    <div class="pending-meta" id="pendingMeta"></div>
+                    <a href="login.html" class="btn-signin" style="text-decoration: none; margin-top: 8px;">
+                        <span>Return to Sign In</span>
+                    </a>
+                </div>
+
+                <div class="auth-switch-row" id="switchToLoginRow">
+                    Already have an account?
+                    <a href="login.html" class="auth-switch-link">Sign In</a>
+                </div>
+            </div>
+
+            <div class="form-footer-compliance">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--cyan-400)" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+                <span>All registration requests require administrator approval &bull; PBKDF2 Secured</span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const API = "http://127.0.0.1:8000";
+
+        function toggleFieldVisibility(inputId, eyeId, slashId) {
+            const input = document.getElementById(inputId);
+            const eye = document.getElementById(eyeId);
+            const slash = document.getElementById(slashId);
+            if (!input) return;
+
+            if (input.type === "password") {
+                input.type = "text";
+                if (eye) eye.style.display = "none";
+                if (slash) slash.style.display = "block";
+            } else {
+                input.type = "password";
+                if (eye) eye.style.display = "block";
+                if (slash) slash.style.display = "none";
+            }
+        }
+
+        function setRuleState(id, met) {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle("met", Boolean(met));
+        }
+
+        function updatePasswordRules() {
+            const pwd = document.getElementById("password").value;
+            const confirmPwd = document.getElementById("confirmPassword").value;
+
+            setRuleState("ruleLength", pwd.length >= 8);
+            setRuleState("ruleUpper", /[A-Z]/.test(pwd));
+            setRuleState("ruleLower", /[a-z]/.test(pwd));
+            setRuleState("ruleDigit", /\d/.test(pwd));
+            setRuleState("ruleSpecial", /[^A-Za-z0-9]/.test(pwd));
+            setRuleState("ruleMatch", pwd.length > 0 && pwd === confirmPwd);
+        }
+
+        function showAlert(message, type = "error") {
+            const box = document.getElementById("registerAlert");
+            const text = document.getElementById("registerAlertText");
+            text.textContent = message;
+            box.className = `alert-box ${type}`;
+            box.style.display = "flex";
+        }
+
+        function hideAlert() {
+            const box = document.getElementById("registerAlert");
+            box.style.display = "none";
+        }
+
+        function escapeText(value) {
+            const div = document.createElement("div");
+            div.textContent = String(value ?? "");
+            return div.innerHTML;
+        }
+
+        async function handleRegisterSubmit(event) {
+            event.preventDefault();
+            hideAlert();
+
+            const fullName = document.getElementById("fullName").value.trim();
+            const username = document.getElementById("username").value.trim();
+            const email = document.getElementById("email").value.trim().toLowerCase();
+            const password = document.getElementById("password").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
+            const btn = document.getElementById("registerBtn");
+
+            if (fullName.length < 2 || fullName.length > 80) {
+                showAlert("Full name must be between 2 and 80 characters.");
+                return;
+            }
+            if (!/^[A-Za-z0-9._-]{3,32}$/.test(username)) {
+                showAlert("Username must be 3-32 characters and contain only letters, numbers, dots, underscores, or hyphens.");
+                return;
+            }
+            if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) {
+                showAlert("Please enter a valid email address.");
+                return;
+            }
+            if (password.length < 8) {
+                showAlert("Password must be at least 8 characters long.");
+                return;
+            }
+            if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/\d/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+                showAlert("Password must include uppercase, lowercase, a number, and a special character.");
+                return;
+            }
+            if (password !== confirmPassword) {
+                showAlert("Password and confirm password do not match.");
+                return;
+            }
+
+            btn.classList.add("loading");
+            btn.disabled = true;
+
+            try {
+                const resp = await fetch(`${API}/api/auth/register`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        full_name: fullName,
+                        username: username,
+                        email: email,
+                        password: password,
+                        confirm_password: confirmPassword
+                    })
+                });
+
+                const data = await resp.json().catch(() => ({}));
+
+                if (!resp.ok) {
+                    showAlert(data.detail || "Unable to submit registration request. Please verify your entries.", "error");
+                    btn.classList.remove("loading");
+                    btn.disabled = false;
+                    return;
+                }
+
+                // Display pending approval confirmation
+                document.getElementById("registerForm").style.display = "none";
+                document.getElementById("formHeaderBlock").style.display = "none";
+                document.getElementById("switchToLoginRow").style.display = "none";
+
+                const meta = document.getElementById("pendingMeta");
+                const u = data.user || {};
+                meta.innerHTML = `
+                    <div>Name&nbsp;&nbsp;&nbsp;&nbsp;: ${escapeText(u.full_name || fullName)}</div>
+                    <div>Username : ${escapeText(u.username || username)}</div>
+                    <div>Email&nbsp;&nbsp;&nbsp; : ${escapeText(u.email || email)}</div>
+                    <div>Role&nbsp;&nbsp;&nbsp;&nbsp; : ${escapeText(u.role || "Security Analyst")}</div>
+                `;
+                document.getElementById("pendingConfirmation").classList.add("active");
+
+            } catch (err) {
+                console.error("Registration error:", err);
+                showAlert("Unable to connect to SOC Backend. Please ensure the server is active on port 8000.", "error");
+                btn.classList.remove("loading");
+                btn.disabled = false;
+            }
+        }
+    </script>
+
+</body>
+
+</html>

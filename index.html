@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autonomous SOC Dashboard</title>
+    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <!-- ====================================================================
+         Sidebar Navigation
+         ==================================================================== -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="brand-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <circle cx="12" cy="11" r="3"/>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <span class="brand-title">AUTONOMOUS SOC</span>
+                <span class="brand-subtitle">NIDS &bull; AI Core</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Monitoring</div>
+            <a class="nav-link active" onclick="loadDashboard()">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7"/>
+                    <rect x="14" y="3" width="7" height="7"/>
+                    <rect x="14" y="14" width="7" height="7"/>
+                    <rect x="3" y="14" width="7" height="7"/>
+                </svg>
+                <span>Overview</span>
+            </a>
+
+            <a class="nav-link" href="#events-section">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                <span>Security Events</span>
+                <span class="nav-badge" id="sidebarAlertCount">LIVE</span>
+            </a>
+
+            <a class="nav-link" href="#charts-section">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                </svg>
+                <span>Traffic Monitor</span>
+            </a>
+
+            <div class="nav-section-label">Investigation & AI</div>
+            <a class="nav-link" onclick="if (latestEvents.length > 0) openInvestigation(latestEvents[0]);">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <span>Investigation</span>
+            </a>
+
+            <a class="nav-link" href="reports.html">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                    <polyline points="10 9 9 9 8 9"/>
+                </svg>
+                <span>Reports</span>
+            </a>
+
+            <div class="nav-section-label">Operations</div>
+            <a class="nav-link" id="navAccountsLink" href="accounts.html" style="display: none;">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span>Accounts</span>
+                <span class="nav-badge" id="navAccountsPendingBadge" style="display: none;">0</span>
+            </a>
+
+            <a class="nav-link" href="status.html">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/>
+                    <rect x="2" y="14" width="20" height="8" rx="2" ry="2"/>
+                    <line x1="6" y1="6" x2="6.01" y2="6"/>
+                    <line x1="6" y1="18" x2="6.01" y2="18"/>
+                </svg>
+                <span>System Status</span>
+            </a>
+
+            <a class="nav-link" onclick="logoutUser()" title="Sign Out">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                <span>Sign Out</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="system-status-pill">
+                <div class="pulse-dot"></div>
+                <div class="system-status-info">
+                    <span class="system-status-text">Engine: Active</span>
+                    <span class="system-status-sub">Autonomous Detection v1.0</span>
+                </div>
+            </div>
+
+            <!-- Admin Profile Card with Dropdown -->
+            <div class="sidebar-profile-container" id="sidebarProfileContainer">
+                <div class="sidebar-profile-card" id="sidebarProfileCard" role="button" aria-haspopup="true" aria-expanded="false" tabindex="0" title="Admin Profile & Settings">
+                    <div class="user-avatar sidebar-profile-avatar">AD</div>
+                    <div class="sidebar-profile-meta">
+                        <span class="user-name sidebar-profile-name">admin</span>
+                        <span class="user-role sidebar-profile-role">Senior SOC Analyst</span>
+                    </div>
+                    <div class="sidebar-profile-arrow">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Dropdown Menu -->
+                <div class="profile-dropdown-menu" id="sidebarProfileDropdown" role="menu" aria-label="User profile options">
+                    <div class="dropdown-header">
+                        <div class="user-avatar sidebar-profile-avatar" style="width: 38px; height: 38px;">AD</div>
+                        <div class="dropdown-user-info">
+                            <div class="user-name dropdown-name">admin</div>
+                            <div class="user-email dropdown-email">admin@autonomous-soc.local</div>
+                            <div class="dropdown-badge">
+                                <span class="badge-dot"></span>
+                                <span class="user-role">Senior SOC Analyst</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dropdown-separator"></div>
+                    <div class="dropdown-items">
+                        <button class="dropdown-item" id="menuMyProfile" type="button" role="menuitem">
+                            <svg class="dropdown-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            <span>My Profile</span>
+                        </button>
+                        <button class="dropdown-item" id="menuAccountSettings" type="button" role="menuitem">
+                            <svg class="dropdown-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                            </svg>
+                            <span>Account Settings</span>
+                        </button>
+                        <button class="dropdown-item" id="menuSecuritySettings" type="button" role="menuitem">
+                            <svg class="dropdown-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                            <span>Security Settings</span>
+                        </button>
+                        <div class="dropdown-separator"></div>
+                        <button class="dropdown-item dropdown-item-danger" id="menuLogout" type="button" role="menuitem">
+                            <svg class="dropdown-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                <polyline points="16 17 21 12 16 7"></polyline>
+                                <line x1="21" y1="12" x2="9" y2="12"></line>
+                            </svg>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ====================================================================
+         Main App View
+         ==================================================================== -->
+    <div class="main-wrapper">
+
+        <!-- Top Header Navigation -->
+        <header class="top-header">
+            <div class="header-left">
+                <div class="breadcrumb">
+                    <span>Autonomous SOC</span>
+                    <span>/</span>
+                    <span class="breadcrumb-active">Network Threat Dashboard</span>
+                </div>
+            </div>
+
+            <div class="header-search">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input
+                    type="text"
+                    id="eventSearch"
+                    placeholder="Search IP, event type, username, severity..."
+                    oninput="searchEvents()"
+                >
+            </div>
+
+            <div class="header-actions">
+                <button class="btn btn-secondary pending-approvals-btn" id="pendingApprovalsHeaderBtn" onclick="openPendingApprovalsModal()" title="Review pending analyst registration requests" style="display: none;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="8.5" cy="7" r="4"/>
+                        <polyline points="17 11 19 13 23 9"/>
+                    </svg>
+                    <span>Pending Approvals</span>
+                    <span class="pending-count-pill" id="headerPendingBadge">0</span>
+                </button>
+
+                <button class="btn btn-primary" onclick="generateEvent()" title="Generate simulated attack or normal event">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                    </svg>
+                    <span>Generate Event</span>
+                </button>
+
+                <button class="btn btn-secondary" onclick="loadDashboard()" title="Refresh telemetry">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10"/>
+                        <polyline points="1 20 1 14 7 14"/>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                    </svg>
+                    <span>Refresh</span>
+                </button>
+
+                <button class="btn btn-secondary" onclick="exportCSV()" title="Export database to CSV">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    <span>Export CSV</span>
+                </button>
+
+                <div class="user-profile" id="userProfileMenu" role="button" tabindex="0" title="Click to view profile options" style="cursor: pointer;">
+                    <div class="user-avatar sidebar-profile-avatar" style="width: 34px; height: 34px; font-size: 0.82rem;">AD</div>
+                    <div class="user-meta">
+                        <span class="user-name">admin</span>
+                        <span class="user-role">Senior SOC Analyst</span>
+                    </div>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 6px; color: var(--text-muted);">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Content -->
+        <main class="dashboard-content">
+
+            <!-- 1. Top KPI Row (6 Cards) -->
+            <section class="kpi-grid">
+                <!-- Total Events -->
+                <div class="kpi-card kpi-total">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Total Events</span>
+                        <div class="kpi-icon-badge">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                                <line x1="3" y1="9" x2="21" y2="9"/>
+                                <line x1="9" y1="21" x2="9" y2="9"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="kpi-value" id="totalEvents">0</div>
+                    <div class="kpi-footer">
+                        <span>Ingested security events</span>
+                    </div>
+                </div>
+
+                <!-- Critical Threats -->
+                <div class="kpi-card kpi-critical">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Critical Alerts</span>
+                        <div class="kpi-icon-badge">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="12 2 2 22 22 22 12 2"/>
+                                <line x1="12" y1="9" x2="12" y2="13"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="kpi-value" id="critical">0</div>
+                    <div class="kpi-footer">
+                        <span>Risk score &ge; 80 / 100</span>
+                    </div>
+                </div>
+
+                <!-- High Risk -->
+                <div class="kpi-card kpi-high">
+                    <div class="kpi-header">
+                        <span class="kpi-label">High-Risk Events</span>
+                        <div class="kpi-icon-badge">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="kpi-value" id="high">0</div>
+                    <div class="kpi-footer">
+                        <span>Risk score &ge; 60 / 100</span>
+                    </div>
+                </div>
+
+                <!-- Anomalies Detected -->
+                <div class="kpi-card kpi-open">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Anomalies Detected</span>
+                        <div class="kpi-icon-badge">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="3"/>
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="kpi-value" id="anomaliesCount">0</div>
+                    <div class="kpi-footer">
+                        <span>Isolation Forest ML model</span>
+                    </div>
+                </div>
+
+                <!-- Open Incidents -->
+                <div class="kpi-card kpi-medium">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Open Incidents</span>
+                        <div class="kpi-icon-badge">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <line x1="9" y1="15" x2="15" y2="15"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="kpi-value" id="openCount">0</div>
+                    <div class="kpi-footer">
+                        <span>Active investigation queue</span>
+                    </div>
+                </div>
+
+                <!-- Average Risk -->
+                <div class="kpi-card kpi-risk">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Average Risk</span>
+                        <div class="kpi-icon-badge">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="20" x2="18" y2="10"/>
+                                <line x1="12" y1="20" x2="12" y2="4"/>
+                                <line x1="6" y1="20" x2="6" y2="14"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="kpi-value" id="averageRisk">0</div>
+                    <div class="kpi-footer">
+                        <span>Composite score index (0-100)</span>
+                    </div>
+                </div>
+
+                <!-- Hidden element to preserve medium count reference -->
+                <div id="medium" style="display:none;">0</div>
+            </section>
+
+            <!-- 2. Dual Charts Grid -->
+            <section class="charts-grid" id="charts-section">
+                <!-- Large Threat Timeline Chart -->
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div class="panel-title-group">
+                            <span class="panel-title">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan-400)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                                </svg>
+                                Real-Time Threat Activity & Risk Score Timeline
+                            </span>
+                            <span class="panel-subtitle">Streaming risk assessment with High (60) and Critical (80) alert thresholds</span>
+                        </div>
+                        <span class="panel-badge">
+                            <span class="pulse-dot" style="width: 6px; height: 6px;"></span>
+                            Live Engine
+                        </span>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="threatChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Threat Category Distribution Doughnut -->
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div class="panel-title-group">
+                            <span class="panel-title">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan-400)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M12 2a10 10 0 0 1 10 10h-10z"/>
+                                </svg>
+                                Threat Category Distribution
+                            </span>
+                            <span class="panel-subtitle">Classification breakdown of stored attack types</span>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. Multi-Column Lower Section: Table + Status/Health -->
+            <section class="content-grid" id="events-section">
+
+                <!-- Left Column: Security Events Data Table -->
+                <div class="events-section">
+                    <div class="panel-card" style="padding: 18px 20px;">
+                        <div class="table-toolbar">
+                            <div class="panel-title-group">
+                                <span class="panel-title">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan-400)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="8" y1="6" x2="21" y2="6"/>
+                                        <line x1="8" y1="12" x2="21" y2="12"/>
+                                        <line x1="8" y1="18" x2="21" y2="18"/>
+                                        <line x1="3" y1="6" x2="3.01" y2="6"/>
+                                        <line x1="3" y1="12" x2="3.01" y2="12"/>
+                                        <line x1="3" y1="18" x2="3.01" y2="18"/>
+                                    </svg>
+                                    Security Events & Network Telemetry Log
+                                </span>
+                                <span class="panel-subtitle">Select any row or click Investigate for full forensic analysis</span>
+                            </div>
+
+                            <div class="filter-pills">
+                                <button class="filter-pill active" data-filter="ALL" onclick="filterAlerts('ALL')">All</button>
+                                <button class="filter-pill" data-filter="CRITICAL" onclick="filterAlerts('CRITICAL')">Critical</button>
+                                <button class="filter-pill" data-filter="HIGH" onclick="filterAlerts('HIGH')">High</button>
+                                <button class="filter-pill" data-filter="MEDIUM" onclick="filterAlerts('MEDIUM')">Medium</button>
+                                <button class="filter-pill" data-filter="LOW" onclick="filterAlerts('LOW')">Low</button>
+                            </div>
+                        </div>
+
+                        <div class="data-table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Time</th>
+                                        <th>Source IP</th>
+                                        <th>Port</th>
+                                        <th>Event Type</th>
+                                        <th>Risk Score</th>
+                                        <th>Severity</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="eventsTable">
+                                    <tr>
+                                        <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 24px;">
+                                            Loading security telemetry...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Server-Side Pagination Controls -->
+                        <div class="table-pagination" id="tablePagination">
+                            <div class="pagination-left">
+                                <span class="pagination-info" id="paginationInfo">Showing 1–25 of ...</span>
+                                <div class="page-size-selector">
+                                    <label for="pageSizeSelect" class="page-size-label">Per page:</label>
+                                    <select id="pageSizeSelect" class="page-size-select" onchange="changePageSize(this.value)">
+                                        <option value="25" selected>25</option>
+                                        <option value="50">50</option>
+                                        <option value="100">100</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="pagination-right">
+                                <button class="pagination-btn" id="btnPrevPage" onclick="goToPage(currentPage - 1)" title="Previous page" disabled>
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="15 18 9 12 15 6"></polyline>
+                                    </svg>
+                                    <span>Prev</span>
+                                </button>
+
+                                <div class="pagination-pages" id="paginationPages">
+                                    <!-- Dynamic Page Numbers -->
+                                </div>
+
+                                <button class="pagination-btn" id="btnNextPage" onclick="goToPage(currentPage + 1)" title="Next page">
+                                    <span>Next</span>
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="9 18 15 12 9 6"></polyline>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hidden legacy alerts feed container for complete DOM compatibility -->
+                    <div id="alertsList" style="display: none;"></div>
+                </div>
+
+                <!-- Right Column: Incident Queue & Real System Telemetry -->
+                <div class="side-cards-section" id="telemetry-panel">
+
+                    <!-- Incident Queue Breakdown -->
+                    <div class="panel-card">
+                        <div class="panel-header">
+                            <div class="panel-title-group">
+                                <span class="panel-title">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan-400)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <polyline points="12 6 12 12 16 14"/>
+                                    </svg>
+                                    Incident Triage Status
+                                </span>
+                                <span class="panel-subtitle">Real-time analyst workflow counts</span>
+                            </div>
+                        </div>
+
+                        <div class="incident-summary-grid">
+                            <div class="incident-summary-card" style="border-top: 3px solid var(--critical);">
+                                <div class="inc-label">Open</div>
+                                <div class="inc-val" style="color: #fca5a5;" id="openCountSummary">—</div>
+                            </div>
+                            <div class="incident-summary-card" style="border-top: 3px solid var(--medium);">
+                                <div class="inc-label">Investigating</div>
+                                <div class="inc-val" style="color: #fde047;" id="investigatingCount">0</div>
+                            </div>
+                            <div class="incident-summary-card" style="border-top: 3px solid var(--low);">
+                                <div class="inc-label">Resolved</div>
+                                <div class="inc-val" style="color: #86efac;" id="resolvedCount">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Genuine System Status & Health Panel -->
+                    <div class="panel-card">
+                        <div class="panel-header">
+                            <div class="panel-title-group">
+                                <span class="panel-title">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan-400)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                                    </svg>
+                                    Autonomous SOC Health
+                                </span>
+                                <span class="panel-subtitle">Verified status from running backend services</span>
+                            </div>
+                        </div>
+
+                        <div class="health-telemetry-list">
+                            <div class="telemetry-item">
+                                <div class="telemetry-item-left">
+                                    <div class="pulse-dot"></div>
+                                    <div>
+                                        <div class="telemetry-name">FastAPI Core Gateway</div>
+                                        <div class="telemetry-detail">ASGI Service (Uvicorn)</div>
+                                    </div>
+                                </div>
+                                <span class="telemetry-status-tag tag-online" id="telemetryApiStatus">ONLINE (PORT 8000)</span>
+                            </div>
+
+                            <div class="telemetry-item">
+                                <div class="telemetry-item-left">
+                                    <div class="pulse-dot"></div>
+                                    <div>
+                                        <div class="telemetry-name">SQLite Data Store</div>
+                                        <div class="telemetry-detail">data/soc.db (WAL Mode)</div>
+                                    </div>
+                                </div>
+                                <span class="telemetry-status-tag tag-online" id="telemetryDbStatus">CONNECTED</span>
+                            </div>
+
+                            <div class="telemetry-item">
+                                <div class="telemetry-item-left">
+                                    <div class="pulse-dot"></div>
+                                    <div>
+                                        <div class="telemetry-name">Anomaly Engine</div>
+                                        <div class="telemetry-detail">Isolation Forest (100 estimators)</div>
+                                    </div>
+                                </div>
+                                <span class="telemetry-status-tag tag-online" id="telemetryAiStatus">TRAINED</span>
+                            </div>
+
+                            <div class="telemetry-item">
+                                <div class="telemetry-item-left">
+                                    <div class="pulse-dot"></div>
+                                    <div>
+                                        <div class="telemetry-name">Risk Evaluation Rulebase</div>
+                                        <div class="telemetry-detail">Multi-factor Scoring Engine</div>
+                                    </div>
+                                </div>
+                                <span class="telemetry-status-tag tag-online">ACTIVE</span>
+                            </div>
+
+                            <div class="telemetry-item">
+                                <div class="telemetry-item-left">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <polyline points="12 6 12 12 16 14"/>
+                                    </svg>
+                                    <div>
+                                        <div class="telemetry-name">Telemetry Last Polled</div>
+                                        <div class="telemetry-detail">5-second interval heartbeat</div>
+                                    </div>
+                                </div>
+                                <span class="telemetry-detail" style="font-family: monospace; font-weight: 600;" id="telemetryLastSync">—</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+</div>
+
+<!-- ====================================================================
+     Forensic Investigation Drawer / Slide-Over Modal
+     ==================================================================== -->
+<div class="investigation-drawer-backdrop" id="drawerBackdrop" onclick="closeInvestigation()"></div>
+
+<div class="investigation-drawer" id="investigationDrawer">
+    <div class="drawer-header">
+        <div class="drawer-title-group">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--cyan-400)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <span class="drawer-title">Forensic Investigation</span>
+        </div>
+
+        <!-- Investigation Header Search Bar with Dropdown -->
+        <div class="investigation-search-container">
+            <div class="investigation-search-box">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input
+                    type="text"
+                    id="investigationSearch"
+                    placeholder="Search ID, IP, user, type..."
+                    oninput="handleInvestigationSearch(this.value)"
+                    onfocus="handleInvestigationSearch(this.value)"
+                    autocomplete="off"
+                    aria-label="Search security events"
+                >
+                <button
+                    id="investigationSearchClear"
+                    class="search-clear-btn"
+                    onclick="clearInvestigationSearch()"
+                    title="Clear search"
+                    style="display: none;"
+                >&times;</button>
+            </div>
+            <!-- Results Dropdown -->
+            <div id="investigationSearchResults" class="investigation-search-dropdown" style="display: none;"></div>
+        </div>
+
+        <button class="drawer-close-btn" onclick="closeInvestigation()" title="Close Drawer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+        </button>
+    </div>
+
+    <div class="drawer-content" id="investigationContent">
+        <div style="color: var(--text-muted); text-align: center; padding: 40px 20px;">
+            Select a security event or alert to inspect forensic telemetry.
+        </div>
+    </div>
+</div>
+
+<!-- Hidden legacy element for test compatibility -->
+<div id="investigationPanel" style="display: none;"></div>
+
+<!-- Analyst Profile & Settings Modal -->
+<div class="modal-backdrop" id="profileModal" aria-hidden="true" role="dialog" aria-labelledby="profileModalTitle">
+    <div class="profile-modal-card">
+        <div class="profile-modal-header">
+            <div class="profile-modal-title-group">
+                <div class="modal-shield-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="profile-modal-title" id="profileModalTitle">Analyst Profile & System Credentials</h2>
+                    <span class="profile-modal-subtitle">Authenticated SOC Session Verification</span>
+                </div>
+            </div>
+            <button class="modal-close-btn" id="closeProfileModalBtn" aria-label="Close modal">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="modal-tabs">
+            <button class="modal-tab active" data-tab="tabProfile">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span>My Profile</span>
+            </button>
+            <button class="modal-tab" data-tab="tabAccount">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                <span>Account Settings</span>
+            </button>
+            <button class="modal-tab" data-tab="tabSecurity">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <span>Security Settings</span>
+            </button>
+        </div>
+
+        <!-- Tab 1: Profile Overview -->
+        <div class="modal-tab-content active" id="tabProfile">
+            <div class="profile-hero">
+                <div class="user-avatar profile-hero-avatar">AD</div>
+                <div class="profile-hero-text">
+                    <div class="user-name profile-hero-name">admin</div>
+                    <div class="user-email profile-hero-email">admin@autonomous-soc.local</div>
+                    <div class="profile-hero-tags">
+                        <span class="badge badge-low user-role">Senior SOC Analyst</span>
+                        <span class="badge badge-medium">ID: #<span id="profileUserId">1</span></span>
+                        <span class="badge badge-low" style="background: rgba(99, 102, 241, 0.15); border-color: rgba(99, 102, 241, 0.4); color: #a5b4fc;">PBKDF2-HMAC-SHA256</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-fields-grid">
+                <div class="profile-field-box">
+                    <span class="field-box-label">Username</span>
+                    <span class="field-box-value user-name" id="fieldUsername">admin</span>
+                </div>
+                <div class="profile-field-box">
+                    <span class="field-box-label">Primary Email</span>
+                    <span class="field-box-value user-email" id="fieldEmail">admin@autonomous-soc.local</span>
+                </div>
+                <div class="profile-field-box">
+                    <span class="field-box-label">SOC Role & Clearance</span>
+                    <span class="field-box-value user-role" id="fieldRole">Senior SOC Analyst</span>
+                </div>
+                <div class="profile-field-box">
+                    <span class="field-box-label">Account Created</span>
+                    <span class="field-box-value" id="fieldCreatedAt">—</span>
+                </div>
+                <div class="profile-field-box">
+                    <span class="field-box-label">Assigned Incidents</span>
+                    <span class="field-box-value" id="fieldAssignedCount">0 events</span>
+                </div>
+                <div class="profile-field-box">
+                    <span class="field-box-label">Resolved Incidents</span>
+                    <span class="field-box-value" id="fieldResolvedCount">4 events</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Account Settings -->
+        <div class="modal-tab-content" id="tabAccount">
+            <div class="settings-group">
+                <h3 class="settings-title">Display & Console Preferences</h3>
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Console Color Theme</div>
+                        <div class="setting-sub">Autonomous Dark Navy & Cyber Cyan</div>
+                    </div>
+                    <span class="badge badge-low">Locked: Dark Cyber Theme</span>
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Telemetry Refresh Interval</div>
+                        <div class="setting-sub">Frequency of live background event updates</div>
+                    </div>
+                    <select id="settingRefreshRate" class="soc-select" onchange="changeRefreshInterval(this.value)">
+                        <option value="5000">5 seconds (High)</option>
+                        <option value="10000" selected>10 seconds (Standard)</option>
+                        <option value="30000">30 seconds (Eco)</option>
+                        <option value="0">Paused (Manual only)</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Audio-Visual Threat Alerts</div>
+                        <div class="setting-sub">Trigger visual beacon on critical anomalies</div>
+                    </div>
+                    <span class="badge badge-low">Enabled</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Security Settings -->
+        <div class="modal-tab-content" id="tabSecurity">
+            <div class="settings-group">
+                <h3 class="settings-title">Active Session & Security Details</h3>
+                <div class="security-card">
+                    <div class="security-card-header">
+                        <span class="security-card-title">Current Authentication Token</span>
+                        <span class="badge badge-low">Active</span>
+                    </div>
+                    <div class="token-display">
+                        <code id="fieldTokenPrefix">Bearer ••••••••••••••••</code>
+                    </div>
+                    <div class="security-meta-grid">
+                        <div>
+                            <span class="security-meta-label">Session Issued</span>
+                            <span class="security-meta-val" id="fieldSessionIssued">—</span>
+                        </div>
+                        <div>
+                            <span class="security-meta-label">Session Expires</span>
+                            <span class="security-meta-val" id="fieldSessionExpires">—</span>
+                        </div>
+                        <div>
+                            <span class="security-meta-label">Hash Algorithm</span>
+                            <span class="security-meta-val">PBKDF2 / SHA-256 (100k)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="danger-zone-box">
+                    <div class="danger-zone-info">
+                        <div class="danger-zone-title">End Current Session</div>
+                        <div class="danger-zone-desc">Explicitly invalidate this authorization token on the FastAPI server and return to sign-in.</div>
+                    </div>
+                    <button class="btn btn-danger" onclick="logoutUser()">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16 17 21 12 16 7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                        </svg>
+                        <span>Logout Session</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-modal-footer">
+            <button class="btn btn-secondary" id="closeProfileModalBtn2">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- ====================================================================
+     Administrator Registration Approval Modal
+     ==================================================================== -->
+<div class="modal-backdrop" id="pendingApprovalsModal" role="dialog" aria-modal="true" aria-labelledby="pendingApprovalsTitle" aria-hidden="true">
+    <div class="profile-modal-card approval-modal-card">
+        <div class="profile-modal-header">
+            <div class="profile-modal-title-group">
+                <div class="approval-modal-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="8.5" cy="7" r="4"/>
+                        <polyline points="17 11 19 13 23 9"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="profile-modal-title" id="pendingApprovalsTitle">
+                        Pending Registration Requests
+                        <span class="pending-count-pill" id="modalPendingCount">0</span>
+                    </div>
+                    <div class="profile-modal-subtitle">Review and approve or reject new Security Analyst account requests</div>
+                </div>
+            </div>
+            <button class="modal-close-btn" id="closePendingModalBtn" type="button" onclick="closePendingApprovalsModal()" aria-label="Close approval modal">&times;</button>
+        </div>
+
+        <div class="approval-modal-body">
+            <div id="approvalModalNotice" class="approval-notice" role="status"></div>
+            <div id="pendingApprovalsList" class="pending-requests-list"></div>
+        </div>
+
+        <div class="profile-modal-footer" style="justify-content: space-between; align-items: center;">
+            <a class="btn btn-secondary" href="accounts.html" style="text-decoration: none;">Open Account Management</a>
+            <button class="btn btn-secondary" type="button" id="closePendingModalBtn2" onclick="closePendingApprovalsModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="app.js?v=4"></script>
+
+</body>
+</html>

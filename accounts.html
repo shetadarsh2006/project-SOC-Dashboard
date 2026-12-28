@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Management | Autonomous SOC</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .accounts-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+        }
+
+        .accounts-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .filter-tabs {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            height: 34px;
+            padding: 0 13px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+            background-color: var(--bg-card);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.15s ease;
+        }
+
+        .filter-tab:hover {
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+        }
+
+        .filter-tab.active {
+            background-color: rgba(14, 165, 233, 0.16);
+            border-color: var(--cyan-400);
+            color: #ffffff;
+        }
+
+        .tab-count {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background-color: rgba(148, 163, 184, 0.15);
+            color: var(--text-secondary);
+        }
+
+        .filter-tab.active .tab-count {
+            background-color: rgba(56, 189, 248, 0.25);
+            color: var(--cyan-400);
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .status-pending {
+            background-color: var(--medium-bg);
+            color: #fde047;
+            border: 1px solid var(--medium-border);
+        }
+
+        .status-approved {
+            background-color: var(--low-bg);
+            color: #6ee7b7;
+            border: 1px solid var(--low-border);
+        }
+
+        .status-rejected {
+            background-color: var(--critical-bg);
+            color: #fca5a5;
+            border: 1px solid var(--critical-border);
+        }
+
+        .status-disabled {
+            background-color: rgba(100, 116, 139, 0.18);
+            color: #cbd5e1;
+            border: 1px solid rgba(100, 116, 139, 0.4);
+        }
+
+        .accounts-table-card {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            box-shadow: var(--shadow-panel);
+        }
+
+        .accounts-table-wrap {
+            overflow-x: auto;
+        }
+
+        .accounts-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.84rem;
+        }
+
+        .accounts-table th {
+            background-color: rgba(10, 17, 34, 0.8);
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            white-space: nowrap;
+        }
+
+        .accounts-table td {
+            padding: 13px 16px;
+            border-bottom: 1px solid rgba(30, 58, 95, 0.25);
+            vertical-align: middle;
+        }
+
+        .accounts-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .accounts-table tbody tr:hover {
+            background-color: rgba(18, 30, 56, 0.55);
+        }
+
+        .account-user-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .account-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0284c7, #4f46e5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .account-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .account-username {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            color: var(--cyan-400);
+        }
+
+        .self-tag {
+            font-size: 0.62rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 1px 6px;
+            border-radius: 4px;
+            background-color: rgba(56, 189, 248, 0.16);
+            color: var(--cyan-400);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .role-select {
+            height: 32px;
+            padding: 0 8px;
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-size: 0.78rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .role-select:focus {
+            border-color: var(--cyan-400);
+        }
+
+        .role-select:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .actions-cell {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+        }
+
+        .btn-xs {
+            height: 30px;
+            padding: 0 11px;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .btn-approve {
+            background-color: var(--low-bg);
+            border-color: var(--low-border);
+            color: #6ee7b7;
+        }
+
+        .btn-approve:hover {
+            background-color: rgba(16, 185, 129, 0.25);
+        }
+
+        .btn-reject {
+            background-color: var(--critical-bg);
+            border-color: var(--critical-border);
+            color: #fca5a5;
+        }
+
+        .btn-reject:hover {
+            background-color: rgba(239, 68, 68, 0.25);
+        }
+
+        .btn-disable {
+            background-color: rgba(100, 116, 139, 0.18);
+            border-color: rgba(100, 116, 139, 0.4);
+            color: #cbd5e1;
+        }
+
+        .btn-disable:hover {
+            background-color: rgba(100, 116, 139, 0.3);
+        }
+
+        .notice-banner {
+            display: none;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.83rem;
+            font-weight: 600;
+        }
+
+        .notice-banner.success {
+            display: block;
+            background-color: var(--low-bg);
+            border: 1px solid var(--low-border);
+            color: #86efac;
+        }
+
+        .notice-banner.error {
+            display: block;
+            background-color: var(--critical-bg);
+            border: 1px solid var(--critical-border);
+            color: #fca5a5;
+        }
+
+        .access-denied-card {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 14px;
+            padding: 48px 28px;
+            background-color: var(--bg-panel);
+            border: 1px solid var(--critical-border);
+            border-radius: var(--radius-md);
+        }
+
+        .mono-meta {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 1100px) {
+            .accounts-kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-layout">
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="brand-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <circle cx="12" cy="11" r="3"/>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <span class="brand-title">AUTONOMOUS SOC</span>
+                <span class="brand-subtitle">NIDS &bull; AI Core</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Monitoring</div>
+            <a class="nav-link" href="index.html">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7"/>
+                    <rect x="14" y="3" width="7" height="7"/>
+                    <rect x="14" y="14" width="7" height="7"/>
+                    <rect x="3" y="14" width="7" height="7"/>
+                </svg>
+                <span>Overview</span>
+            </a>
+
+            <a class="nav-link" href="index.html#events-section">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                <span>Security Events</span>
+            </a>
+
+            <a class="nav-link" href="index.html#charts-section">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                </svg>
+                <span>Traffic Monitor</span>
+            </a>
+
+            <div class="nav-section-label">Investigation & AI</div>
+            <a class="nav-link" href="reports.html">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                    <polyline points="10 9 9 9 8 9"/>
+                </svg>
+                <span>Reports</span>
+            </a>
+
+            <div class="nav-section-label">Operations</div>
+            <a class="nav-link active" href="accounts.html">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span>Accounts</span>
+                <span class="nav-badge" id="sidebarPendingBadge" style="display: none;">0</span>
+            </a>
+
+            <a class="nav-link" href="status.html">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/>
+                    <rect x="2" y="14" width="20" height="8" rx="2" ry="2"/>
+                    <line x1="6" y1="6" x2="6.01" y2="6"/>
+                    <line x1="6" y1="18" x2="6.01" y2="18"/>
+                </svg>
+                <span>System Status</span>
+            </a>
+
+            <a class="nav-link" onclick="logoutUser()" title="Sign Out">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                <span>Sign Out</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="system-status-pill">
+                <div class="pulse-dot"></div>
+                <div class="system-status-info">
+                    <span class="system-status-text">Auth Guard: Active</span>
+                    <span class="system-status-sub">Approval Workflow v1.0</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+        <header class="top-header">
+            <div class="header-left">
+                <div class="breadcrumb">
+                    <span>Autonomous SOC</span>
+                    <span>/</span>
+                    <span class="breadcrumb-active">Account Management</span>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="loadUsers()">Refresh</button>
+                <a class="btn btn-secondary" href="index.html">Back to Dashboard</a>
+                <div class="user-profile">
+                    <div class="user-avatar" id="headerAvatar">AD</div>
+                    <div class="user-meta">
+                        <span class="user-name" id="headerUsername">admin</span>
+                        <span class="user-role" id="headerRole">Administrator</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            <div id="actionNotice" class="notice-banner"></div>
+
+            <!-- Access Denied Panel (shown if a non-admin accesses the page) -->
+            <div id="accessDeniedPanel" class="access-denied-card">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--critical)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                <h2 style="font-size: 1.3rem;">Administrator Access Required</h2>
+                <p style="color: var(--text-secondary); max-width: 440px; font-size: 0.88rem;">
+                    Only authorized SOC Administrators can view registration requests, approve or reject accounts, and modify analyst roles.
+                </p>
+                <a href="index.html" class="btn btn-primary">Return to Overview</a>
+            </div>
+
+            <div id="adminContent" style="display: none; flex-direction: column; gap: 22px;">
+                <!-- KPI Summary -->
+                <section class="accounts-kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-label">Total Accounts</span>
+                        </div>
+                        <div class="kpi-value" id="kpiTotal">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-label">Pending Approval</span>
+                        </div>
+                        <div class="kpi-value" id="kpiPending" style="color: var(--medium);">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-label">Approved Active</span>
+                        </div>
+                        <div class="kpi-value" id="kpiApproved" style="color: var(--low);">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-label">Rejected / Disabled</span>
+                        </div>
+                        <div class="kpi-value" id="kpiInactive" style="color: var(--critical);">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-label">Administrators</span>
+                        </div>
+                        <div class="kpi-value" id="kpiAdmins" style="color: var(--cyan-400);">0</div>
+                    </div>
+                </section>
+
+                <!-- Filter Tabs -->
+                <div class="accounts-toolbar">
+                    <div class="filter-tabs" role="tablist">
+                        <button class="filter-tab active" data-status="ALL" onclick="setStatusFilter('ALL')">
+                            All Accounts <span class="tab-count" id="tabCountAll">0</span>
+                        </button>
+                        <button class="filter-tab" data-status="PENDING" onclick="setStatusFilter('PENDING')">
+                            Pending Approval <span class="tab-count" id="tabCountPending">0</span>
+                        </button>
+                        <button class="filter-tab" data-status="APPROVED" onclick="setStatusFilter('APPROVED')">
+                            Approved <span class="tab-count" id="tabCountApproved">0</span>
+                        </button>
+                        <button class="filter-tab" data-status="REJECTED" onclick="setStatusFilter('REJECTED')">
+                            Rejected <span class="tab-count" id="tabCountRejected">0</span>
+                        </button>
+                        <button class="filter-tab" data-status="DISABLED" onclick="setStatusFilter('DISABLED')">
+                            Disabled <span class="tab-count" id="tabCountDisabled">0</span>
+                        </button>
+                    </div>
+                    <span class="mono-meta" id="accountsLastSync">Loading accounts...</span>
+                </div>
+
+                <!-- Accounts Table -->
+                <div class="accounts-table-card">
+                    <div class="accounts-table-wrap">
+                        <table class="accounts-table">
+                            <thead>
+                                <tr>
+                                    <th>Account</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Requested / Created</th>
+                                    <th>Last Review / Login</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="accountsTableBody">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 28px;">
+                                        Loading user accounts...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    const API = "http://127.0.0.1:8000";
+    let currentAdminUser = null;
+    let currentStatusFilter = "ALL";
+    let noticeTimer = null;
+
+    function getStoredToken() {
+        return localStorage.getItem("soc_session_token") || sessionStorage.getItem("soc_session_token");
+    }
+
+    function clearStoredSession() {
+        localStorage.removeItem("soc_session_token");
+        localStorage.removeItem("soc_user_data");
+        sessionStorage.removeItem("soc_session_token");
+        sessionStorage.removeItem("soc_user_data");
+    }
+
+    function authHeaders(extra = {}) {
+        const token = getStoredToken();
+        return Object.assign({ "Authorization": `Bearer ${token}` }, extra);
+    }
+
+    function escapeHtml(value) {
+        const div = document.createElement("div");
+        div.textContent = String(value ?? "");
+        return div.innerHTML;
+    }
+
+    function formatTimestamp(ts) {
+        if (!ts) return "—";
+        try {
+            return new Date(ts).toLocaleString();
+        } catch (e) {
+            return ts;
+        }
+    }
+
+    function showNotice(message, type = "success") {
+        const el = document.getElementById("actionNotice");
+        el.textContent = message;
+        el.className = `notice-banner ${type}`;
+        if (noticeTimer) clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(() => {
+            el.className = "notice-banner";
+            el.textContent = "";
+        }, 5000);
+    }
+
+    async function verifyAdminAccess() {
+        const token = getStoredToken();
+        if (!token) {
+            window.location.replace("login.html");
+            return false;
+        }
+
+        try {
+            const resp = await fetch(`${API}/api/auth/verify`, { headers: authHeaders() });
+            if (!resp.ok) {
+                clearStoredSession();
+                window.location.replace("login.html");
+                return false;
+            }
+            const data = await resp.json();
+            currentAdminUser = data.user || null;
+
+            if (currentAdminUser) {
+                document.getElementById("headerUsername").textContent = currentAdminUser.username || "user";
+                document.getElementById("headerRole").textContent = currentAdminUser.role || "Security Analyst";
+                document.getElementById("headerAvatar").textContent = (currentAdminUser.username || "U").substring(0, 2).toUpperCase();
+            }
+
+            if (!currentAdminUser || !currentAdminUser.is_admin) {
+                document.getElementById("accessDeniedPanel").style.display = "flex";
+                document.getElementById("adminContent").style.display = "none";
+                return false;
+            }
+
+            document.getElementById("accessDeniedPanel").style.display = "none";
+            document.getElementById("adminContent").style.display = "flex";
+            return true;
+        } catch (err) {
+            showNotice("Unable to connect to SOC Backend on port 8000.", "error");
+            return false;
+        }
+    }
+
+    function setStatusFilter(status) {
+        currentStatusFilter = status;
+        document.querySelectorAll(".filter-tab").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.status === status);
+        });
+        loadUsers();
+    }
+
+    function renderCounts(counts) {
+        if (!counts) return;
+        document.getElementById("kpiTotal").textContent = counts.total ?? 0;
+        document.getElementById("kpiPending").textContent = counts.pending ?? 0;
+        document.getElementById("kpiApproved").textContent = counts.approved ?? 0;
+        document.getElementById("kpiInactive").textContent = (counts.rejected ?? 0) + (counts.disabled ?? 0);
+        document.getElementById("kpiAdmins").textContent = counts.admins ?? 0;
+
+        document.getElementById("tabCountAll").textContent = counts.total ?? 0;
+        document.getElementById("tabCountPending").textContent = counts.pending ?? 0;
+        document.getElementById("tabCountApproved").textContent = counts.approved ?? 0;
+        document.getElementById("tabCountRejected").textContent = counts.rejected ?? 0;
+        document.getElementById("tabCountDisabled").textContent = counts.disabled ?? 0;
+
+        const badge = document.getElementById("sidebarPendingBadge");
+        if (counts.pending > 0) {
+            badge.textContent = counts.pending;
+            badge.style.display = "inline-block";
+        } else {
+            badge.style.display = "none";
+        }
+    }
+
+    function statusBadgeHtml(status) {
+        const s = String(status || "APPROVED").toUpperCase();
+        if (s === "PENDING") return `<span class="status-pill status-pending">Pending</span>`;
+        if (s === "APPROVED") return `<span class="status-pill status-approved">Approved</span>`;
+        if (s === "REJECTED") return `<span class="status-pill status-rejected">Rejected</span>`;
+        if (s === "DISABLED") return `<span class="status-pill status-disabled">Disabled</span>`;
+        return `<span class="status-pill">${escapeHtml(s)}</span>`;
+    }
+
+    function renderUsersTable(users) {
+        const tbody = document.getElementById("accountsTableBody");
+        if (!users || users.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 32px;">
+                        No accounts found for this filter.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = users.map(u => {
+            const isSelf = currentAdminUser && u.id === currentAdminUser.id;
+            const initials = (u.full_name || u.username || "U").substring(0, 2).toUpperCase();
+            const isAdminRole = Boolean(u.is_admin);
+            const selectedAnalyst = !isAdminRole ? "selected" : "";
+            const selectedAdmin = isAdminRole ? "selected" : "";
+            const roleSelectId = `roleSelect_${u.id}`;
+
+            let actionsHtml = "";
+            if (u.status === "PENDING") {
+                actionsHtml = `
+                    <button class="btn-xs btn-approve" onclick="approveUser(${u.id})">Approve</button>
+                    <button class="btn-xs btn-reject" onclick="rejectUser(${u.id})">Reject</button>
+                `;
+            } else if (u.status === "APPROVED") {
+                if (isSelf) {
+                    actionsHtml = `<span class="mono-meta">Current Session</span>`;
+                } else {
+                    actionsHtml = `
+                        <button class="btn-xs btn-disable" onclick="updateStatus(${u.id}, 'DISABLED')">Disable</button>
+                    `;
+                }
+            } else if (u.status === "REJECTED") {
+                actionsHtml = `
+                    <button class="btn-xs btn-approve" onclick="approveUser(${u.id})">Approve / Restore</button>
+                    <button class="btn-xs btn-reject" onclick="deleteRejectedUser(${u.id})">Delete</button>
+                `;
+            } else {
+                actionsHtml = `
+                    <button class="btn-xs btn-approve" onclick="approveUser(${u.id})">Approve / Restore</button>
+                `;
+            }
+
+            const roleControl = u.status === "APPROVED"
+                ? `<select class="role-select" id="${roleSelectId}" ${isSelf ? "disabled" : ""} onchange="changeUserRole(${u.id}, this.value)">
+                        <option value="Security Analyst" ${selectedAnalyst}>Security Analyst</option>
+                        <option value="Administrator" ${selectedAdmin}>Administrator</option>
+                   </select>`
+                : `<select class="role-select" id="${roleSelectId}">
+                        <option value="Security Analyst" ${selectedAnalyst}>Security Analyst</option>
+                        <option value="Administrator" ${selectedAdmin}>Administrator</option>
+                   </select>`;
+
+            const reviewLine = u.reviewed_by
+                ? `Reviewed by ${escapeHtml(u.reviewed_by)}`
+                : (u.status === "PENDING" ? "Awaiting review" : "Seeded account");
+            const loginLine = u.last_login_at
+                ? `Login: ${escapeHtml(formatTimestamp(u.last_login_at))}`
+                : "Never signed in";
+
+            return `
+                <tr>
+                    <td>
+                        <div class="account-user-cell">
+                            <div class="account-avatar">${escapeHtml(initials)}</div>
+                            <div>
+                                <div class="account-name">
+                                    <span>${escapeHtml(u.full_name || u.username)}</span>
+                                    ${isSelf ? `<span class="self-tag">You</span>` : ""}
+                                </div>
+                                <div class="account-username">@${escapeHtml(u.username)}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="mono-meta" style="color: var(--text-secondary);">${escapeHtml(u.email || "—")}</td>
+                    <td>${roleControl}</td>
+                    <td>${statusBadgeHtml(u.status)}</td>
+                    <td class="mono-meta">${escapeHtml(formatTimestamp(u.created_at))}</td>
+                    <td>
+                        <div class="mono-meta" style="color: var(--text-secondary);">${reviewLine}</div>
+                        <div class="mono-meta">${loginLine}</div>
+                    </td>
+                    <td>
+                        <div class="actions-cell">${actionsHtml}</div>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    async function loadUsers() {
+        try {
+            const params = new URLSearchParams();
+            if (currentStatusFilter && currentStatusFilter !== "ALL") {
+                params.set("status_filter", currentStatusFilter);
+            }
+            const qs = params.toString();
+            const resp = await fetch(`${API}/api/admin/users${qs ? "?" + qs : ""}`, {
+                headers: authHeaders()
+            });
+
+            if (resp.status === 401) {
+                clearStoredSession();
+                window.location.replace("login.html");
+                return;
+            }
+            if (resp.status === 403) {
+                document.getElementById("accessDeniedPanel").style.display = "flex";
+                document.getElementById("adminContent").style.display = "none";
+                return;
+            }
+
+            const data = await resp.json();
+            renderCounts(data.counts);
+            renderUsersTable(data.users || []);
+            document.getElementById("accountsLastSync").textContent = `Updated ${new Date().toLocaleTimeString()}`;
+        } catch (err) {
+            console.error("Failed to load accounts:", err);
+            showNotice("Error loading user accounts from backend.", "error");
+        }
+    }
+
+    async function approveUser(userId) {
+        const selectEl = document.getElementById(`roleSelect_${userId}`);
+        const chosenRole = selectEl ? selectEl.value : "Security Analyst";
+
+        try {
+            const resp = await fetch(`${API}/api/admin/users/${userId}/approve`, {
+                method: "POST",
+                headers: authHeaders({ "Content-Type": "application/json" }),
+                body: JSON.stringify({ role: chosenRole })
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok) {
+                showNotice(data.detail || "Failed to approve account.", "error");
+                return;
+            }
+            showNotice(data.message || "Account approved successfully.", "success");
+            await loadUsers();
+        } catch (err) {
+            showNotice("Network error while approving account.", "error");
+        }
+    }
+
+    async function rejectUser(userId) {
+        try {
+            const resp = await fetch(`${API}/api/admin/users/${userId}/reject`, {
+                method: "POST",
+                headers: authHeaders()
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok) {
+                showNotice(data.detail || "Failed to reject account.", "error");
+                return;
+            }
+            showNotice(data.message || "Registration request rejected.", "success");
+            await loadUsers();
+        } catch (err) {
+            showNotice("Network error while rejecting account.", "error");
+        }
+    }
+
+    async function changeUserRole(userId, newRole) {
+        try {
+            const resp = await fetch(`${API}/api/admin/users/${userId}/role`, {
+                method: "PUT",
+                headers: authHeaders({ "Content-Type": "application/json" }),
+                body: JSON.stringify({ role: newRole })
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok) {
+                showNotice(data.detail || "Failed to update role.", "error");
+                await loadUsers();
+                return;
+            }
+            showNotice(data.message || "Role updated.", "success");
+            await loadUsers();
+        } catch (err) {
+            showNotice("Network error while updating role.", "error");
+        }
+    }
+
+    async function updateStatus(userId, newStatus) {
+        try {
+            const resp = await fetch(`${API}/api/admin/users/${userId}/status`, {
+                method: "PUT",
+                headers: authHeaders({ "Content-Type": "application/json" }),
+                body: JSON.stringify({ status: newStatus })
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok) {
+                showNotice(data.detail || "Failed to update account status.", "error");
+                return;
+            }
+            showNotice(data.message || "Account status updated.", "success");
+            await loadUsers();
+        } catch (err) {
+            showNotice("Network error while updating account status.", "error");
+        }
+    }
+
+    async function deleteRejectedUser(userId) {
+        if (!confirm("Are you sure you want to permanently delete this rejected registration?")) {
+            return;
+        }
+
+        try {
+            const resp = await fetch(`${API}/api/admin/users/${userId}`, {
+                method: "DELETE",
+                headers: authHeaders()
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok) {
+                showNotice(data.detail || "Failed to delete rejected registration.", "error");
+                return;
+            }
+            showNotice(data.message || "Rejected registration permanently deleted.", "success");
+            await loadUsers();
+        } catch (err) {
+            showNotice("Network error while deleting rejected registration.", "error");
+        }
+    }
+
+    async function logoutUser() {
+        const token = getStoredToken();
+        if (token) {
+            try {
+                await fetch(`${API}/api/auth/logout`, {
+                    method: "POST",
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+            } catch (e) {
+                // ignore network error during logout
+            }
+        }
+        clearStoredSession();
+        window.location.replace("login.html");
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+        const ok = await verifyAdminAccess();
+        if (ok) {
+            await loadUsers();
+        }
+    });
+</script>
+
+</body>
+</html>
